@@ -141,7 +141,7 @@ export interface OwnFigure {
   /** The operator as the source names it (S12_002), and its line there (S12_003). */
   operator: string;
   line: string;
-  /** The 年度 of the operator's figure — its latest published one. */
+  /** The 年度 of the operator's figure — the one the snapshot pins for its line (都営地下鉄 2025, 日暮里・舎人ライナー 2023). */
   year: number;
   /** The operator's 1日平均乗降人員. */
   passengers: number;
@@ -154,7 +154,8 @@ export interface OperatorFigures {
   publisher: string;
   years: { name: string; year: number }[];
   stationLines: number;
-  below: { rows: number; subway: number; liner: number; s12Year: number };
+  /** Rows whose S12 figure (of `s12Year`) is below 交通局's of `subwayYear` / `linerYear` — same 年度 where 交通局 has S12's. */
+  below: { rows: number; subway: number; liner: number; s12Year: number; subwayYear: number; linerYear: number };
   /** The sentences the transport notice gains, as the snapshot states them. */
   notice: string[];
   /** The provider's credit in its modified-use form. */

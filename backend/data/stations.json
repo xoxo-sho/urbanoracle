@@ -24,9 +24,9 @@
    "label": "国土数値情報 駅別乗降客数データ 2024年度（令和6年度）版 乗降客数2018・乗降客数2020・乗降客数2021・乗降客数2022・乗降客数2023・乗降客数2024（1日平均、人/日）— 全年度を同じ基準で比べられる行の合計"
   },
   "operatorFigures": {
-   "year": 2024,
+   "year": 2025,
    "table": "odpt:PassengerSurvey",
-   "label": "東京都交通局 乗降者数情報（公共交通オープンデータセンター）1日平均乗降人員：都営地下鉄 2024年度・日暮里・舎人ライナー 2023年度"
+   "label": "東京都交通局 乗降者数情報（公共交通オープンデータセンター）1日平均乗降人員：都営地下鉄 2025年度・日暮里・舎人ライナー 2023年度"
   }
  },
  "inputs": {
@@ -77,12 +77,12 @@
   },
   "odpt_PassengerSurvey_Toei.json": {
    "path": "backend/tests/fixtures/stations/odpt_PassengerSurvey_Toei.json",
-   "sha256": "72ec43dae65535685e8344cacc7ab033264fa4a34267fe1f7c80d524c8cd4e63",
+   "sha256": "ac233c323cafe01f9f4417214ac37319301b8d618878a77ffaca02ff3351e4f9",
    "cut_from": {
     "file": "odpt_PassengerSurvey_Toei.json",
     "url": "https://api-public.odpt.org/api/v4/odpt:PassengerSurvey?odpt:operator=odpt.Operator:Toei",
-    "bytes": 105446,
-    "sha256": "72ec43dae65535685e8344cacc7ab033264fa4a34267fe1f7c80d524c8cd4e63",
+    "bytes": 111395,
+    "sha256": "ac233c323cafe01f9f4417214ac37319301b8d618878a77ffaca02ff3351e4f9",
     "objects": 119,
     "years": [
      2017,
@@ -92,14 +92,15 @@
      2021,
      2022,
      2023,
-     2024
+     2024,
+     2025
     ],
     "dc_dates": [
      "2025-09-29T08:00:00+09:00",
-     "2026-01-05T11:00:00+09:00"
+     "2026-11-10T15:00:00+09:00"
     ],
     "committed": "whole, byte for byte",
-    "retrieved": "2026-11-09T14:35:38Z",
+    "retrieved": "2026-12-01T10:51:23Z",
     "endpoint": "公共交通オープンデータセンター 公開エンドポイント（api-public.odpt.org）— アクセストークン不要、ユーザ登録不要",
     "catalog": "https://ckan.odpt.org/dataset/r_passenger_survey-toei",
     "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
@@ -131,7 +132,7 @@
     ],
     "stations": 119,
     "railways": 5,
-    "retrieved": "2026-11-09T14:35:38Z"
+    "retrieved": "2026-12-01T10:51:23Z"
    }
   }
  },
@@ -141,7 +142,7 @@
   "operatorFigures": {
    "name": "クリエイティブ・コモンズ・ライセンス 表示4.0国際（CC BY 4.0）",
    "url": "https://creativecommons.org/licenses/by/4.0/deed.ja",
-   "basis": "公共交通オープンデータセンター データカタログサイトの当該データセットのページ（https://ckan.odpt.org/dataset/r_passenger_survey-toei、2026-11-09 直接読了）が「ライセンス Creative Commons Attribution 4.0 International (CC BY 4.0)」「※本コンテンツ等はCC BY 4.0の下でライセンスされています。」「コンテンツ等の提供者名: 東京都交通局・公共交通オープンデータ協議会」と記す。クレジットの形は開発者サイトの FAQ（https://developer.odpt.org/ja/faq-info、同日直接読了）に従う。取得はアクセストークンの要らない公開エンドポイント（api-public）から行い、アクセストークンもユーザ登録も使っていない。"
+   "basis": "公共交通オープンデータセンター データカタログサイトの当該データセットのページ（https://ckan.odpt.org/dataset/r_passenger_survey-toei、2026-11-09 直接読了）が「ライセンス Creative Commons Attribution 4.0 International (CC BY 4.0)」「※本コンテンツ等はCC BY 4.0の下でライセンスされています。」「コンテンツ等の提供者名: 東京都交通局・公共交通オープンデータ協議会」と記す（2026-12-01 の再取得時に同じページを再読、同じ記載）。クレジットの形は開発者サイトの FAQ（https://developer.odpt.org/ja/faq-info、2026-11-09 直接読了）に従う。取得はアクセストークンの要らない公開エンドポイント（api-public）から行い、アクセストークンもユーザ登録も使っていない。"
   }
  },
  "credit": {
@@ -1482,11 +1483,11 @@
   "publisher": "東京都交通局",
   "provider": "東京都交通局・公共交通オープンデータ協議会",
   "content": "東京都交通局 乗降者数情報",
-  "retrieved": "2026-11-09T14:35:38Z",
+  "retrieved": "2026-12-01T10:51:23Z",
   "years": [
    {
     "name": "都営地下鉄",
-    "year": 2024
+    "year": 2025
    },
    {
     "name": "日暮里・舎人ライナー",
@@ -1503,12 +1504,14 @@
    "rows": 46,
    "subway": 44,
    "liner": 2,
-   "s12Year": 2024
+   "s12Year": 2024,
+   "subwayYear": 2024,
+   "linerYear": 2023
   },
   "notice": [
    "日間乗降客・事業者別・乗降客数推移・23区の中での位置の値は、国土数値情報（駅別乗降客数データ）の値で計算しています。",
-   "都営地下鉄と日暮里・舎人ライナーの駅は、駅一覧に東京都交通局の公表値（都営地下鉄 2024年度、日暮里・舎人ライナー 2023年度）も併記しています。都営地下鉄の公表値は路線ごとの値で、都営地下鉄の路線どうしの乗り換えは両方の路線で数えられています。",
-   "国土数値情報の2024年度の値が、併記した東京都交通局の公表値より小さい行は46行です（都営地下鉄44行、日暮里・舎人ライナー2行）。"
+   "都営地下鉄と日暮里・舎人ライナーの駅は、駅一覧に東京都交通局の公表値も併記しています。公表値の年度は路線によって異なり、都営地下鉄 2025年度、日暮里・舎人ライナー 2023年度です（どちらも、公共交通オープンデータセンターで2026年12月1日の取得時点に公開されていた最新の年度）。都営地下鉄の公表値は路線ごとの値で、都営地下鉄の路線どうしの乗り換えは両方の路線で数えられています。",
+   "国土数値情報の2024年度の値が東京都交通局の公表値より小さい行は46行です（都営地下鉄44行は東京都交通局の同じ2024年度の値と、日暮里・舎人ライナー2行は2023年度の値と比べた数）。"
   ],
   "transfersBasis": {
    "quote": "（注）「一日平均乗降人員」は、浅草線、三田線、新宿線、大江戸線の乗降人員の合計から、都営線相互の乗り換え客数を引いたものです。したがって、4線の乗降人員の単純合計とは一致しません。",
@@ -1673,8 +1676,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 109600,
+     "year": 2025,
+     "passengers": 116592,
      "s12": 61653
     }
    ]
@@ -1821,15 +1824,15 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 123381,
+     "year": 2025,
+     "passengers": 127792,
      "s12": null
     },
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 139451,
+     "year": 2025,
+     "passengers": 145246,
      "s12": 117291
     }
    ]
@@ -1874,8 +1877,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 111197,
+     "year": 2025,
+     "passengers": 116793,
      "s12": null
     }
    ]
@@ -1962,8 +1965,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 90108,
+     "year": 2025,
+     "passengers": 93544,
      "s12": 43945
     }
    ]
@@ -2057,8 +2060,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 85848,
+     "year": 2025,
+     "passengers": 90120,
      "s12": 38566
     }
    ]
@@ -2243,8 +2246,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 52330,
+     "year": 2025,
+     "passengers": 54557,
      "s12": 39177
     }
    ]
@@ -2272,8 +2275,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 73254,
+     "year": 2025,
+     "passengers": 76643,
      "s12": 37295
     }
    ]
@@ -2441,8 +2444,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 94679,
+     "year": 2025,
+     "passengers": 99386,
      "s12": 41410
     }
    ]
@@ -2508,8 +2511,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 85509,
+     "year": 2025,
+     "passengers": 89852,
      "s12": 58099
     }
    ]
@@ -2602,8 +2605,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 69362,
+     "year": 2025,
+     "passengers": 70917,
      "s12": 30745
     }
    ]
@@ -2640,8 +2643,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 54690,
+     "year": 2025,
+     "passengers": 57431,
      "s12": 34171
     }
    ]
@@ -2669,8 +2672,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 91189,
+     "year": 2025,
+     "passengers": 95081,
      "s12": 91189
     }
    ]
@@ -2778,8 +2781,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 112233,
+     "year": 2025,
+     "passengers": 116335,
      "s12": 46299
     }
    ]
@@ -2887,8 +2890,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 31022,
+     "year": 2025,
+     "passengers": 32865,
      "s12": 31022
     }
    ]
@@ -2916,8 +2919,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 79857,
+     "year": 2025,
+     "passengers": 82819,
      "s12": 25398
     }
    ]
@@ -2945,8 +2948,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 23281,
+     "year": 2025,
+     "passengers": 24165,
      "s12": 23281
     }
    ]
@@ -2974,8 +2977,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 21447,
+     "year": 2025,
+     "passengers": 22445,
      "s12": 21447
     }
    ]
@@ -3076,8 +3079,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 88540,
+     "year": 2025,
+     "passengers": 92007,
      "s12": 61689
     }
    ]
@@ -3154,8 +3157,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 83043,
+     "year": 2025,
+     "passengers": 84253,
      "s12": 73494
     }
    ]
@@ -3229,8 +3232,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 68934,
+     "year": 2025,
+     "passengers": 71486,
      "s12": 24493
     }
    ]
@@ -3286,15 +3289,15 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 107560,
+     "year": 2025,
+     "passengers": 115129,
      "s12": 107560
     },
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 105092,
+     "year": 2025,
+     "passengers": 112868,
      "s12": null
     }
    ]
@@ -3330,15 +3333,15 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 116169,
+     "year": 2025,
+     "passengers": 122123,
      "s12": null
     },
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 103281,
+     "year": 2025,
+     "passengers": 108594,
      "s12": 101853
     }
    ]
@@ -3530,8 +3533,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 32029,
+     "year": 2025,
+     "passengers": 32507,
      "s12": 27691
     }
    ]
@@ -3588,8 +3591,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 39331,
+     "year": 2025,
+     "passengers": 41886,
      "s12": 37899
     }
    ]
@@ -3617,8 +3620,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 43230,
+     "year": 2025,
+     "passengers": 44235,
      "s12": 43230
     }
    ]
@@ -3666,8 +3669,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 38025,
+     "year": 2025,
+     "passengers": 40034,
      "s12": 38025
     }
    ]
@@ -3695,8 +3698,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 37465,
+     "year": 2025,
+     "passengers": 37925,
      "s12": 37465
     }
    ]
@@ -3740,8 +3743,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 24798,
+     "year": 2025,
+     "passengers": 25396,
      "s12": null
     }
    ]
@@ -3785,8 +3788,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 209882,
+     "year": 2025,
+     "passengers": 220745,
      "s12": 33601
     }
    ]
@@ -3834,8 +3837,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 28023,
+     "year": 2025,
+     "passengers": 29767,
      "s12": 28023
     }
    ]
@@ -3899,8 +3902,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 10310,
+     "year": 2025,
+     "passengers": 10437,
      "s12": null
     }
    ]
@@ -3928,8 +3931,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 13969,
+     "year": 2025,
+     "passengers": 14441,
      "s12": 13969
     }
    ]
@@ -4086,8 +4089,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 289400,
+     "year": 2025,
+     "passengers": 300896,
      "s12": null
     }
    ]
@@ -4170,8 +4173,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 72667,
+     "year": 2025,
+     "passengers": 76153,
      "s12": 46711
     }
    ]
@@ -4343,8 +4346,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 37339,
+     "year": 2025,
+     "passengers": 39119,
      "s12": 28073
     }
    ]
@@ -4392,8 +4395,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 49779,
+     "year": 2025,
+     "passengers": 52385,
      "s12": 49779
     }
    ]
@@ -4450,8 +4453,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 25182,
+     "year": 2025,
+     "passengers": 26196,
      "s12": 17393
     }
    ]
@@ -4559,8 +4562,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 53643,
+     "year": 2025,
+     "passengers": 54272,
      "s12": 36754
     }
    ]
@@ -4588,8 +4591,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 36403,
+     "year": 2025,
+     "passengers": 37199,
      "s12": 36403
     }
    ]
@@ -4617,8 +4620,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 32776,
+     "year": 2025,
+     "passengers": 33297,
      "s12": 32776
     }
    ]
@@ -4646,8 +4649,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 28849,
+     "year": 2025,
+     "passengers": 29814,
      "s12": 28849
     }
    ]
@@ -4675,8 +4678,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 27118,
+     "year": 2025,
+     "passengers": 28133,
      "s12": 27118
     }
    ]
@@ -4704,8 +4707,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 19954,
+     "year": 2025,
+     "passengers": 20535,
      "s12": 19954
     }
    ]
@@ -4733,8 +4736,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 13711,
+     "year": 2025,
+     "passengers": 15555,
      "s12": 13711
     }
    ]
@@ -4762,8 +4765,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 13686,
+     "year": 2025,
+     "passengers": 13786,
      "s12": 13686
     }
    ]
@@ -4943,8 +4946,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 22043,
+     "year": 2025,
+     "passengers": 22586,
      "s12": 19159
     }
    ]
@@ -4980,15 +4983,15 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 60957,
+     "year": 2025,
+     "passengers": 63553,
      "s12": null
     },
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 71886,
+     "year": 2025,
+     "passengers": 74949,
      "s12": 65361
     }
    ]
@@ -5056,8 +5059,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 48388,
+     "year": 2025,
+     "passengers": 49981,
      "s12": 48388
     }
    ]
@@ -5105,8 +5108,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 47236,
+     "year": 2025,
+     "passengers": 49026,
      "s12": 39624
     }
    ]
@@ -5154,8 +5157,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 31304,
+     "year": 2025,
+     "passengers": 31753,
      "s12": 31304
     }
    ]
@@ -5263,8 +5266,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 28807,
+     "year": 2025,
+     "passengers": 30053,
      "s12": 18167
     }
    ]
@@ -5353,8 +5356,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 59010,
+     "year": 2025,
+     "passengers": 61466,
      "s12": 50125
     }
    ]
@@ -5391,8 +5394,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 60025,
+     "year": 2025,
+     "passengers": 62179,
      "s12": 47864
     }
    ]
@@ -5449,8 +5452,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 58639,
+     "year": 2025,
+     "passengers": 61716,
      "s12": 35841
     }
    ]
@@ -5479,15 +5482,15 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 37966,
+     "year": 2025,
+     "passengers": 38129,
      "s12": 24338
     },
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 42345,
+     "year": 2025,
+     "passengers": 43677,
      "s12": 28718
     }
    ]
@@ -5635,8 +5638,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 56630,
+     "year": 2025,
+     "passengers": 60116,
      "s12": 34438
     }
    ]
@@ -5792,8 +5795,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 227566,
+     "year": 2025,
+     "passengers": 237352,
      "s12": null
     }
    ]
@@ -5870,8 +5873,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 34318,
+     "year": 2025,
+     "passengers": 35853,
      "s12": 32508
     }
    ]
@@ -5927,8 +5930,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 24573,
+     "year": 2025,
+     "passengers": 25368,
      "s12": 24573
     }
    ]
@@ -5956,8 +5959,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 21482,
+     "year": 2025,
+     "passengers": 22350,
      "s12": 21482
     }
    ]
@@ -6205,8 +6208,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 81017,
+     "year": 2025,
+     "passengers": 84116,
      "s12": 34676
     }
    ]
@@ -6292,8 +6295,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 40727,
+     "year": 2025,
+     "passengers": 42119,
      "s12": 22004
     }
    ]
@@ -6330,8 +6333,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 41577,
+     "year": 2025,
+     "passengers": 42297,
      "s12": 20037
     }
    ]
@@ -6367,15 +6370,15 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 74094,
+     "year": 2025,
+     "passengers": 76255,
      "s12": 74094
     },
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 65316,
+     "year": 2025,
+     "passengers": 67314,
      "s12": null
     }
    ]
@@ -6483,8 +6486,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 31661,
+     "year": 2025,
+     "passengers": 32253,
      "s12": 31661
     }
    ]
@@ -6532,8 +6535,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 30424,
+     "year": 2025,
+     "passengers": 31287,
      "s12": 30424
     }
    ]
@@ -6581,8 +6584,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 27698,
+     "year": 2025,
+     "passengers": 28550,
      "s12": 27698
     }
    ]
@@ -6864,8 +6867,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 108156,
+     "year": 2025,
+     "passengers": 114810,
      "s12": null
     }
    ]
@@ -6911,8 +6914,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 59177,
+     "year": 2025,
+     "passengers": 61320,
      "s12": 59177
     }
    ]
@@ -7072,8 +7075,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 27903,
+     "year": 2025,
+     "passengers": 28410,
      "s12": 27903
     }
    ]
@@ -7229,8 +7232,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 21299,
+     "year": 2025,
+     "passengers": 22374,
      "s12": 21299
     }
    ]
@@ -7864,8 +7867,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 43636,
+     "year": 2025,
+     "passengers": 45143,
      "s12": 43636
     }
    ]
@@ -8050,8 +8053,8 @@
     {
      "operator": "東京都",
      "line": "1号線浅草線",
-     "year": 2024,
-     "passengers": 26346,
+     "year": 2025,
+     "passengers": 27255,
      "s12": 26346
     }
    ]
@@ -9501,8 +9504,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 32870,
+     "year": 2025,
+     "passengers": 33617,
      "s12": 23738
     }
    ]
@@ -9849,8 +9852,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 128940,
+     "year": 2025,
+     "passengers": 132302,
      "s12": null
     }
    ]
@@ -9924,8 +9927,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 40469,
+     "year": 2025,
+     "passengers": 42412,
      "s12": 24169
     }
    ]
@@ -9962,8 +9965,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 25362,
+     "year": 2025,
+     "passengers": 26331,
      "s12": 18484
     }
    ]
@@ -10611,8 +10614,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 88108,
+     "year": 2025,
+     "passengers": 89277,
      "s12": 53999
     }
    ]
@@ -10805,8 +10808,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 29560,
+     "year": 2025,
+     "passengers": 30870,
      "s12": 29560
     }
    ]
@@ -12183,8 +12186,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 37555,
+     "year": 2025,
+     "passengers": 38673,
      "s12": 37555
     }
    ]
@@ -12212,8 +12215,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 35514,
+     "year": 2025,
+     "passengers": 36810,
      "s12": 34519
     }
    ]
@@ -12241,8 +12244,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 30150,
+     "year": 2025,
+     "passengers": 31306,
      "s12": 30150
     }
    ]
@@ -12270,8 +12273,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 30055,
+     "year": 2025,
+     "passengers": 30912,
      "s12": 30055
     }
    ]
@@ -12299,8 +12302,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 27789,
+     "year": 2025,
+     "passengers": 28500,
      "s12": 27789
     }
    ]
@@ -12348,8 +12351,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 25605,
+     "year": 2025,
+     "passengers": 26343,
      "s12": 25605
     }
    ]
@@ -12377,8 +12380,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 25190,
+     "year": 2025,
+     "passengers": 26196,
      "s12": 25190
     }
    ]
@@ -12406,8 +12409,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 29972,
+     "year": 2025,
+     "passengers": 31118,
      "s12": 24762
     }
    ]
@@ -12435,8 +12438,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 19363,
+     "year": 2025,
+     "passengers": 19926,
      "s12": 19363
     }
    ]
@@ -12484,8 +12487,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 12970,
+     "year": 2025,
+     "passengers": 13449,
      "s12": 12970
     }
    ]
@@ -12513,8 +12516,8 @@
     {
      "operator": "東京都",
      "line": "6号線三田線",
-     "year": 2024,
-     "passengers": 9534,
+     "year": 2025,
+     "passengers": 9853,
      "s12": 9534
     }
    ]
@@ -12597,8 +12600,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 78323,
+     "year": 2025,
+     "passengers": 81163,
      "s12": 52494
     }
    ]
@@ -12666,8 +12669,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 56838,
+     "year": 2025,
+     "passengers": 58734,
      "s12": 56838
     }
    ]
@@ -12824,8 +12827,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 14294,
+     "year": 2025,
+     "passengers": 14161,
      "s12": 14294
     }
    ]
@@ -12873,8 +12876,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 28904,
+     "year": 2025,
+     "passengers": 29976,
      "s12": 28904
     }
    ]
@@ -12942,8 +12945,8 @@
     {
      "operator": "東京都",
      "line": "12号線大江戸線",
-     "year": 2024,
-     "passengers": 22655,
+     "year": 2025,
+     "passengers": 23240,
      "s12": 22655
     }
    ]
@@ -13977,8 +13980,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 58409,
+     "year": 2025,
+     "passengers": 60124,
      "s12": 58409
     }
    ]
@@ -14006,8 +14009,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 55028,
+     "year": 2025,
+     "passengers": 56466,
      "s12": 55028
     }
    ]
@@ -14035,8 +14038,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 43043,
+     "year": 2025,
+     "passengers": 44299,
      "s12": 43043
     }
    ]
@@ -14064,8 +14067,8 @@
     {
      "operator": "東京都",
      "line": "10号線新宿線",
-     "year": 2024,
-     "passengers": 39512,
+     "year": 2025,
+     "passengers": 40859,
      "s12": 39512
     }
    ]
