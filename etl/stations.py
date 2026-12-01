@@ -67,8 +67,13 @@ number in them changes; the 交通局 figure is shown, never added.
 Source: 東京都交通局 乗降者数情報 (odpt:PassengerSurvey, odpt.Operator:Toei),
 https://ckan.odpt.org/dataset/r_passenger_survey-toei — CC BY 4.0, 「コンテンツ等
 の提供者名: 東京都交通局・公共交通オープンデータ協議会」. One object per line and
-station with a 1日平均乗降人員 per 年度: 都営地下鉄 2017–2024, 日暮里・舎人ライナー
-2017–2023 (the latest open figure). A station-line is matched to S12's 東京都
+station with a 1日平均乗降人員 per 年度: 都営地下鉄 2017–2025, 日暮里・舎人ライナー
+2017–2023 (retrieved 2026-12-01). The 年度 shown is pinned per line in
+TOEI_YEARS — 都営地下鉄 2025年度, 日暮里・舎人ライナー 2023年度 — and build
+refuses a file in which a pinned 年度 is missing or is not the latest of its
+line. The notice's count of S12 rows below 交通局's figure compares 年度 with
+年度: S12's 年度 where the file has it (都営地下鉄 2024), else the 年度 shown
+(the liner's 2023). A station-line is matched to S12's 東京都
 row of the same line and station name; build fails on a station-line inside
 the 23 wards that matches none, and the snapshot lists every renamed or
 out-of-scope case. S12 was the sole ridership source until then (decision 3,
@@ -90,7 +95,7 @@ import math
 import sys
 import unicodedata
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -184,6 +189,12 @@ TOEI_OPERATOR = "東京都"
 TOEI_PUBLISHER = "東京都交通局"
 TOEI_LINER = "日暮里・舎人ライナー"
 TOEI_SUBWAY = "都営地下鉄"
+# The 年度 of 交通局's figure shown per line (the user's decision, 2026-12-01):
+# 都営地下鉄 2025年度; 日暮里・舎人ライナー stays 2023年度. Pinned, not "the
+# latest in the file": build refuses a file in which a pinned 年度 is missing,
+# or is not the latest of its line (the notice says it is), so a newer 年度
+# never moves in silently.
+TOEI_YEARS = {TOEI_SUBWAY: 2025, TOEI_LINER: 2023}
 CC_BY_JA = "https://creativecommons.org/licenses/by/4.0/deed.ja"
 # The credit in the form the センター's FAQ prescribes (ODPT_FAQ, read 2026-11-09):
 # 1 「【コンテンツ等の提供者名】、【コンテンツ等の名称】、クリエイティブ・コモンズ・
@@ -205,7 +216,8 @@ LICENCE = {
         "basis": (
             "公共交通オープンデータセンター データカタログサイトの当該データセットのページ（" + ODPT_CATALOG + "、2026-11-09 直接読了）が"
             "「ライセンス Creative Commons Attribution 4.0 International (CC BY 4.0)」「※本コンテンツ等はCC BY 4.0の下でライセンスされています。」"
-            "「コンテンツ等の提供者名: " + ODPT_PROVIDER + "」と記す。クレジットの形は開発者サイトの FAQ（" + ODPT_FAQ + "、同日直接読了）に従う。"
+            "「コンテンツ等の提供者名: " + ODPT_PROVIDER + "」と記す（2026-12-01 の再取得時に同じページを再読、同じ記載）。"
+            "クレジットの形は開発者サイトの FAQ（" + ODPT_FAQ + "、2026-11-09 直接読了）に従う。"
             "取得はアクセストークンの要らない公開エンドポイント（api-public）から行い、アクセストークンもユーザ登録も使っていない。"
         ),
     },
@@ -672,13 +684,17 @@ def _operator_figures(fixtures: Path, rows: list[dict], station_of: dict[tuple[s
 
     Each object of the 乗降者数情報 — one line at one station — is matched to
     S12's 東京都 rows of the same line (S12's 「1号線浅草線」 is the センター's
-    「浅草線」) and station name. Its latest 年度 goes to the station those rows
-    belong to, with the rows' own S12 figure of the snapshot's year beside it
-    (None where S12 writes the figure on another row). Nothing is added to
-    any sum. Refused here, so a file that no longer fits cannot build: an
-    object inside the 23 wards (by the センター's coordinates) that matches no
-    row; a 東京都 row of a matched line that no object names; a station-line
-    whose rows lie in two stations; two latest 年度 on one line.
+    「浅草線」) and station name. The figure of the 年度 pinned for its line
+    (TOEI_YEARS) goes to the station those rows belong to, with the rows' own
+    S12 figure of the snapshot's year beside it (None where S12 writes the
+    figure on another row). Nothing is added to any sum. The notice's count of
+    rows below 交通局's figure compares 年度 with 年度: 交通局's figure of S12's
+    年度 where the object has it, else the pinned one. Refused here, so a file
+    that no longer fits cannot build: an object without its line's pinned
+    年度, or with a newer one (the notice says the pinned 年度 is the latest);
+    an object inside the 23 wards (by the センター's coordinates) that matches
+    no row; a 東京都 row of a matched line that no object names; a
+    station-line whose rows lie in two stations; two compared 年度 on one line.
     """
     meta = _load(fixtures / ODPT_META)
     if sha256(fixtures / ODPT_SURVEY) != meta["survey"]["sha256"]:
@@ -695,7 +711,7 @@ def _operator_figures(fixtures: Path, rows: list[dict], station_of: dict[tuple[s
     figures: list[dict] = []
     renamed: list[dict] = []
     outside: list[dict] = []
-    latest_of_line: dict[str, int] = {}
+    lines_with_objects: set[str] = set()
     named: set[int] = set()
     for obj in sorted(survey, key=lambda o: o["owl:sameAs"]):
         station_id, railway_id = obj["odpt:station"][0], obj["odpt:railway"][0]
@@ -703,10 +719,20 @@ def _operator_figures(fixtures: Path, rows: list[dict], station_of: dict[tuple[s
         if station["railway"] != railway_id:
             raise ValueError(f"{obj['owl:sameAs']}: station {station_id} is not on {railway_id}")
         by_year = {o["odpt:surveyYear"]: o["odpt:passengerJourneys"] for o in obj["odpt:passengerSurveyObject"]}
-        latest = max(by_year)
-        value = by_year[latest]
-        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-            raise ValueError(f"{obj['owl:sameAs']}: {latest}年度 {value!r}")
+        group = TOEI_LINER if railway == TOEI_LINER else TOEI_SUBWAY
+        shown = TOEI_YEARS[group]
+        if shown not in by_year:
+            raise ValueError(f"{obj['owl:sameAs']}: no {shown}年度, the 年度 pinned for {group} (the file has {sorted(by_year)})")
+        if max(by_year) != shown:
+            raise ValueError(
+                f"{obj['owl:sameAs']}: the file has {max(by_year)}年度, newer than the {shown}年度 pinned for {group}; "
+                "the notice says the pinned 年度 is the latest — change TOEI_YEARS and the notice deliberately"
+            )
+        compared = year if year in by_year else shown
+        value, compared_value = by_year[shown], by_year[compared]
+        for y, v in ((shown, value), (compared, compared_value)):
+            if isinstance(v, bool) or not isinstance(v, int) or v < 0:
+                raise ValueError(f"{obj['owl:sameAs']}: {y}年度 {v!r}")
         line = line_of_short.get(railway)
         matches = [r for r in toei_rows if r["props"][LINE] == line and _name_key(r["props"][NAME]) == _name_key(station["title"])]
         if not matches:
@@ -714,8 +740,7 @@ def _operator_figures(fixtures: Path, rows: list[dict], station_of: dict[tuple[s
                 raise ValueError(f"{railway} {station['title']}: inside the 23 wards by its coordinates, but no 東京都 row of S12 matches it")
             outside.append({"line": railway, "station": station["title"], "id": obj["owl:sameAs"], "reason": "23区の外（公共交通オープンデータセンターの駅座標が23区のどの区ポリゴンにも入らない）"})
             continue
-        if latest_of_line.setdefault(line, latest) != latest:
-            raise ValueError(f"{line}: the latest 年度 is {latest_of_line[line]} at one station and {latest} at {station['title']}")
+        lines_with_objects.add(line)
         homes = {id(station_of[(r["props"][GROUP_CODE], r["ward"][0])]) for r in matches}
         if len(homes) != 1:
             raise ValueError(f"{line} {station['title']}: its S12 rows lie in {len(homes)} stations")
@@ -729,12 +754,14 @@ def _operator_figures(fixtures: Path, rows: list[dict], station_of: dict[tuple[s
             {
                 "home": home,
                 "liner": railway == TOEI_LINER,
-                "figure": {"operator": TOEI_OPERATOR, "line": line, "year": latest, "passengers": value, "s12": sum(own) if own else None},
+                "figure": {"operator": TOEI_OPERATOR, "line": line, "year": shown, "passengers": value, "s12": sum(own) if own else None},
+                # What the notice's row count compares S12's figure with; not in the snapshot.
+                "compared": {"year": compared, "passengers": compared_value},
                 "rows": len(matches),
                 "s12Rows": len(own),
             }
         )
-    unnamed = [r for r in toei_rows if r["props"][LINE] in latest_of_line and r["feature"] not in named]
+    unnamed = [r for r in toei_rows if r["props"][LINE] in lines_with_objects and r["feature"] not in named]
     if unnamed:
         raise ValueError(f"{len(unnamed)} 東京都 rows of S12 have no 乗降者数情報 object, e.g. {unnamed[0]['props'][LINE]} {unnamed[0]['props'][NAME]}")
 
@@ -745,28 +772,38 @@ def _operator_figures(fixtures: Path, rows: list[dict], station_of: dict[tuple[s
 
     subway = [f for f in figures if not f["liner"]]
     liner = [f for f in figures if f["liner"]]
-    subway_years, liner_years = {f["figure"]["year"] for f in subway}, {f["figure"]["year"] for f in liner}
-    if len(subway_years) != 1 or len(liner_years) != 1:
-        raise ValueError(f"the latest 年度: {TOEI_SUBWAY} {sorted(subway_years)}, {TOEI_LINER} {sorted(liner_years)}")
-    subway_year, liner_year = subway_years.pop(), liner_years.pop()
+    subway_year, liner_year = TOEI_YEARS[TOEI_SUBWAY], TOEI_YEARS[TOEI_LINER]
+    compared_years = {name: {f["compared"]["year"] for f in group} for name, group in ((TOEI_SUBWAY, subway), (TOEI_LINER, liner))}
+    if any(len(ys) != 1 for ys in compared_years.values()):
+        raise ValueError(f"the 年度 compared with S12's {year}年度 differ within a line group: {compared_years}")
+    subway_compared, liner_compared = (compared_years[name].pop() for name in (TOEI_SUBWAY, TOEI_LINER))
 
     def below(group: list[dict]) -> int:
-        """S12 rows carrying a figure of their own that is smaller than the 交通局 figure shown beside it."""
-        return sum(f["s12Rows"] for f in group if f["figure"]["s12"] is not None and f["figure"]["s12"] < f["figure"]["passengers"])
+        """S12 rows carrying a figure of their own that is smaller than 交通局's figure of the compared 年度."""
+        return sum(f["s12Rows"] for f in group if f["figure"]["s12"] is not None and f["figure"]["s12"] < f["compared"]["passengers"])
+
+    def compared_with(name: str, rows: int, compared: int, first: bool) -> str:
+        same = "同じ" if compared == year else ""
+        return f"{name}{rows}行は{TOEI_PUBLISHER + 'の' if first else ''}{same}{compared}年度の値と"
 
     def with_own(group: list[dict]) -> int:
         return sum(f["s12Rows"] for f in group)
 
     below_subway, below_liner = below(subway), below(liner)
+    retrieved_jst = datetime.strptime(meta["retrieved"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc).astimezone(timezone(timedelta(hours=9)))
+    retrieved_day = f"{retrieved_jst.year}年{retrieved_jst.month}月{retrieved_jst.day}日"
     notice = [
         "日間乗降客・事業者別・乗降客数推移・23区の中での位置の値は、国土数値情報（駅別乗降客数データ）の値で計算しています。",
         (
-            f"{TOEI_SUBWAY}と{TOEI_LINER}の駅は、駅一覧に{TOEI_PUBLISHER}の公表値（{TOEI_SUBWAY} {subway_year}年度、{TOEI_LINER} {liner_year}年度）も併記しています。"
+            f"{TOEI_SUBWAY}と{TOEI_LINER}の駅は、駅一覧に{TOEI_PUBLISHER}の公表値も併記しています。"
+            f"公表値の年度は路線によって異なり、{TOEI_SUBWAY} {subway_year}年度、{TOEI_LINER} {liner_year}年度です"
+            f"（どちらも、公共交通オープンデータセンターで{retrieved_day}の取得時点に公開されていた最新の年度）。"
             f"{TOEI_SUBWAY}の公表値は路線ごとの値で、{TOEI_SUBWAY}の路線どうしの乗り換えは両方の路線で数えられています。"
         ),
         (
-            f"国土数値情報の{year}年度の値が、併記した{TOEI_PUBLISHER}の公表値より小さい行は{below_subway + below_liner}行です"
-            f"（{TOEI_SUBWAY}{below_subway}行、{TOEI_LINER}{below_liner}行）。"
+            f"国土数値情報の{year}年度の値が{TOEI_PUBLISHER}の公表値より小さい行は{below_subway + below_liner}行です"
+            f"（{compared_with(TOEI_SUBWAY, below_subway, subway_compared, True)}、"
+            f"{compared_with(TOEI_LINER, below_liner, liner_compared, False)}比べた数）。"
         ),
     ]
     block = {
@@ -778,7 +815,8 @@ def _operator_figures(fixtures: Path, rows: list[dict], station_of: dict[tuple[s
         "stationLines": len(figures),
         "stations": len({id(f["home"]) for f in figures}),
         "s12Rows": {"matched": len(named), "withOwnFigure": with_own(figures)},
-        "below": {"rows": below_subway + below_liner, "subway": below_subway, "liner": below_liner, "s12Year": year},
+        # The rows' S12 年度, and the 年度 of 交通局's figure each group is compared with.
+        "below": {"rows": below_subway + below_liner, "subway": below_subway, "liner": below_liner, "s12Year": year, "subwayYear": subway_compared, "linerYear": liner_compared},
         "notice": notice,
         "transfersBasis": {"quote": TOEI_TRANSFERS_QUOTE, "url": TOEI_TRANSFERS_PAGE, "read": "2026-11-09"},
         "matching": {
@@ -789,7 +827,7 @@ def _operator_figures(fixtures: Path, rows: list[dict], station_of: dict[tuple[s
             "outsideWards": outside,
             "unmatchedInsideWards": [],
             "s12RowsWithoutObject": [],
-            "linesWithoutObjects": sorted({r["props"][LINE] for r in toei_rows} - set(latest_of_line)),
+            "linesWithoutObjects": sorted({r["props"][LINE] for r in toei_rows} - lines_with_objects),
         },
     }
     inputs = {
@@ -980,7 +1018,7 @@ def build(fixtures: Path = FIXTURES) -> dict:
                     + "（1日平均、人/日）— 全年度を同じ基準で比べられる行の合計"
                 ),
             },
-            # Shown beside S12's figure in 駅一覧, in no sum (follow-up 3). `year` is the 都営地下鉄 年度.
+            # Shown beside S12's figure in 駅一覧, in no sum (follow-up 3). `year` is the 都営地下鉄 年度 (TOEI_YEARS).
             "operatorFigures": {
                 "year": subway_year,
                 "table": ODPT_TABLE,

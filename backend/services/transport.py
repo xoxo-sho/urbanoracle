@@ -30,7 +30,8 @@ route sends the trend beside ``data`` as ``total``.
 
 Follow-up 3 (Architect decision A, 2026-11-09): every 都営地下鉄 and 日暮里・
 舎人ライナー station-line of the 23 wards also carries the figure its operator
-publishes itself — 東京都交通局's 1日平均乗降人員 of its latest 年度, from a
+publishes itself — 東京都交通局's 1日平均乗降人員 of the 年度 the builder pins
+per line (2026-12-01: 都営地下鉄 2025, 日暮里・舎人ライナー 2023), from a
 committed file — beside S12's (``ownFigures`` on the station; the notice, the
 年度 and the credit beside ``data`` in ``total.operatorFigures``). It is shown,
 never summed: 日間乗降客, 事業者別 and 乗降客数推移 stay on S12, and ``validate``
@@ -299,6 +300,10 @@ def _validate_operator_figures(block: Any, credit: dict, licence: Any, sources: 
         raise SnapshotError("operatorFigures.below: rows is not subway + liner")
     if below.get("s12Year") != year:
         raise SnapshotError(f"operatorFigures.below.s12Year {below.get('s12Year')!r} != year {year}")
+    # The 年度 of 交通局's figure each group's count compares S12's with (2026-12-01:
+    # 都営地下鉄 its 2024年度 — S12's — while 2025年度 is shown; the liner its 2023年度).
+    for key in ("subwayYear", "linerYear"):
+        _int(below.get(key), f"operatorFigures.below.{key}")
     notice = block.get("notice")
     if not isinstance(notice, list) or not notice:
         raise SnapshotError("operatorFigures.notice: expected a non-empty list of sentences")

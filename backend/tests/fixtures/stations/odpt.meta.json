@@ -1,5 +1,5 @@
 {
- "retrieved": "2026-11-09T14:35:38Z",
+ "retrieved": "2026-12-01T10:51:23Z",
  "endpoint": "公共交通オープンデータセンター 公開エンドポイント（api-public.odpt.org）— アクセストークン不要、ユーザ登録不要",
  "catalog": "https://ckan.odpt.org/dataset/r_passenger_survey-toei",
  "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
@@ -10,8 +10,8 @@
  "survey": {
   "file": "odpt_PassengerSurvey_Toei.json",
   "url": "https://api-public.odpt.org/api/v4/odpt:PassengerSurvey?odpt:operator=odpt.Operator:Toei",
-  "bytes": 105446,
-  "sha256": "72ec43dae65535685e8344cacc7ab033264fa4a34267fe1f7c80d524c8cd4e63",
+  "bytes": 111395,
+  "sha256": "ac233c323cafe01f9f4417214ac37319301b8d618878a77ffaca02ff3351e4f9",
   "objects": 119,
   "years": [
    2017,
@@ -21,11 +21,12 @@
    2021,
    2022,
    2023,
-   2024
+   2024,
+   2025
   ],
   "dc_dates": [
    "2025-09-29T08:00:00+09:00",
-   "2026-01-05T11:00:00+09:00"
+   "2026-11-10T15:00:00+09:00"
   ],
   "committed": "whole, byte for byte"
  },

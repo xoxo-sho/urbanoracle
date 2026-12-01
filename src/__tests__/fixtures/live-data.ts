@@ -118,7 +118,7 @@ export interface StationsSnapshot {
     years: { name: string; year: number }[];
     stationLines: number;
     stations: number;
-    below: { rows: number; subway: number; liner: number; s12Year: number };
+    below: { rows: number; subway: number; liner: number; s12Year: number; subwayYear: number; linerYear: number };
     notice: string[];
     matching: { objects: number; matched: number; renamed: unknown[]; outsideWards: { line: string; station: string }[] };
   };

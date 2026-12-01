@@ -98,7 +98,11 @@ The 乗降者数情報 response is committed whole (its sha256 pinned in
 `odpt.meta.json`), the names and coordinates are cut from the other two, and
 `build` matches every object to S12's 東京都 row of the same line and station
 name — refusing an object inside the 23 wards that matches none — and attaches
-the latest 年度's figure to the station beside S12's own, in no sum.
+the figure of the 年度 pinned for its line (`TOEI_YEARS`: 都営地下鉄 2025,
+日暮里・舎人ライナー 2023 since 2026-12-01) to the station beside S12's own, in
+no sum. `build` refuses a file in which a pinned 年度 is missing or is not the
+latest of its line — the notice says it is — so a newer 年度 is taken in only by
+changing `TOEI_YEARS`, its tests and the notice together.
 
 `etl/green.py` (real-data plan PR 8, Architect decision 6) expects
 `tochi_r3_01.csv` under `etl/_downloads/tokyo_tochi_r3/` — 東京都都市整備局
