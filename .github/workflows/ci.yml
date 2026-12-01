@@ -34,7 +34,13 @@ on:
 
 jobs:
   lint-test-build:
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: the Playwright install and the font-metric
+    # and layout checks below depend on this image (its OS, its glyphs).
+    # ubuntu-latest moved to 26.04 in 2026-11 and Playwright 1.58.2 could not
+    # install chromium there; 1.61 is the first release that supports 26.04.
+    # Move to a newer image deliberately, together with a Playwright that
+    # supports it, and re-read the font report.
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
 
