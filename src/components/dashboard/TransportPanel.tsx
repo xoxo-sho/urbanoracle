@@ -59,8 +59,8 @@ interface TransportPanelProps {
 const OPERATOR_PREFIX: Record<string, string> = { 東日本旅客鉄道: "JR", 東京地下鉄: "メトロ", 東京都: "都営" };
 
 /**
- * One 都営 line of a station: 「都営 1号線浅草線 — 東京都交通局の公表値（2024年度）：209,882
- * ／ 国土数値情報（2024年度）：33,601」. Where S12 writes the line's figure on
+ * One 都営 line of a station: 「都営 1号線浅草線 — 東京都交通局の公表値（2025年度）：220,745
+ * ／ 国土数値情報（2024年度）：33,601」 — each side with its own 年度. Where S12 writes the line's figure on
  * another row, its side says so instead of a number.
  */
 function OwnFigureLine({ figure, s12Year }: { figure: OwnFigure; s12Year?: number }) {
