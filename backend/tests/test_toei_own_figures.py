@@ -26,6 +26,19 @@ Nothing below is typed by hand except the pinned file, the Architect's
 spot-check and cross-check figures, and the names of the stations the
 decision lists: every other expected value is recomputed here from the
 committed 乗降者数情報 and the committed S12 excerpt. RED on main (9010a53).
+
+2026-12-01 update (the user's decision): the センター's response now carries
+2025年度 for every 都営地下鉄 station-line (dc:date 2026-11-10) and still ends
+at 2023年度 for 日暮里・舎人ライナー. The response is retrieved again and
+committed whole; the 年度 shown is no longer "the latest in the file" but
+pinned in the builder — 都営地下鉄 2025年度, 日暮里・舎人ライナー 2023年度 — and
+the build refuses a file in which a pinned 年度 is missing or is not the
+latest (the notice says it is). The notice says the 年度 differ by line. Its
+count of rows below 交通局's figure stays a same-年度 comparison: 都営地下鉄
+against 交通局's 2024年度 (S12's 年度, in the same file), the liner against its
+2023年度 as before — still 46 rows (44 + 2); counted against the 2025年度
+shown it would be 94, most of it the year's growth. Every sum stays S12's.
+RED on main (a85a8a6).
 """
 
 from __future__ import annotations
@@ -59,9 +72,11 @@ SURVEY = FIXTURES / "odpt_PassengerSurvey_Toei.json"
 TITLES = FIXTURES / "odpt_toei_titles.json"
 META = FIXTURES / "odpt.meta.json"
 
-# The pinned response (retrieved 2026-11-09 from the public endpoint, no key).
+# The pinned response (retrieved 2026-12-01 from the public endpoint, no key;
+# the 2026-11-09 one, 72ec43da…4e63, ended at 2024年度 for the subway).
 SURVEY_URL = "https://api-public.odpt.org/api/v4/odpt:PassengerSurvey?odpt:operator=odpt.Operator:Toei"
-SURVEY_SHA256 = "72ec43dae65535685e8344cacc7ab033264fa4a34267fe1f7c80d524c8cd4e63"
+SURVEY_SHA256 = "ac233c323cafe01f9f4417214ac37319301b8d618878a77ffaca02ff3351e4f9"
+RETRIEVED_DAY = "2026-12-01T"
 CATALOG = "https://ckan.odpt.org/dataset/r_passenger_survey-toei"
 
 PROVIDER = "東京都交通局・公共交通オープンデータ協議会"
@@ -75,10 +90,12 @@ EDITED = f"このサービスは、以下の著作物を改変して利用して
 OPERATOR = "東京都"
 LINER = "日暮里・舎人ライナー"
 SUBWAY_LINES = ["1号線浅草線", "6号線三田線", "10号線新宿線", "12号線大江戸線"]
-SUBWAY_YEAR, LINER_YEAR = 2024, 2023
+SUBWAY_YEAR, LINER_YEAR = 2025, 2023
+# The 年度 of 交通局's figure the notice's row count compares S12's 2024年度 value with.
+SUBWAY_COMPARED_YEAR, LINER_COMPARED_YEAR = 2024, 2023
 
-# The Architect's spot-check (brief 2026-11-09) and the sums that must not move.
-SENGAKUJI = {"own": 209_882, "s12": 33_601}
+# The Architect's spot-check (brief 2026-11-09: 209,882 in 2024年度) and the sums that must not move.
+SENGAKUJI = {"own": 220_745, "own_2024": 209_882, "s12": 33_601}
 BELOW_ROWS = 46
 K3 = {"江戸川区": 627_375}
 K3_TOKYO23 = 43_538_060
@@ -124,16 +141,19 @@ def _short(line: str) -> str:
 
 
 @pytest.fixture(scope="module")
-def published() -> dict[tuple[str, str], tuple[int, int]]:
-    """(the センター's line title, station title) → (latest 年度, 1日平均乗降人員), from the committed files."""
+def published() -> dict[tuple[str, str], dict[int, int]]:
+    """(the センター's line title, station title) → {年度: 1日平均乗降人員}, from the committed files."""
     titles = json.loads(TITLES.read_text(encoding="utf-8"))
     out = {}
     for obj in json.loads(SURVEY.read_text(encoding="utf-8")):
-        latest = max(obj["odpt:passengerSurveyObject"], key=lambda o: o["odpt:surveyYear"])
         station = titles["stations"][obj["odpt:station"][0]]["title"]
         line = titles["railways"][obj["odpt:railway"][0]]["title"]
-        out[(line, _key(station))] = (latest["odpt:surveyYear"], latest["odpt:passengerJourneys"])
+        out[(line, _key(station))] = {o["odpt:surveyYear"]: o["odpt:passengerJourneys"] for o in obj["odpt:passengerSurveyObject"]}
     return out
+
+
+def _shown_year(line: str) -> int:
+    return LINER_YEAR if line == LINER else SUBWAY_YEAR
 
 
 @pytest.fixture(scope="module")
@@ -170,7 +190,8 @@ def test_the_source_is_the_pinned_public_endpoint_response_with_its_licence_and_
     meta = json.loads(META.read_text(encoding="utf-8"))
     assert hashlib.sha256(SURVEY.read_bytes()).hexdigest() == SURVEY_SHA256 == meta["survey"]["sha256"]
     assert meta["survey"]["url"] == SURVEY_URL and meta["survey"]["bytes"] == SURVEY.stat().st_size
-    assert meta["retrieved"].startswith("2026-11-09T") and meta["retrieved"].endswith("Z")
+    assert meta["retrieved"].startswith(RETRIEVED_DAY) and meta["retrieved"].endswith("Z")
+    assert meta["survey"]["years"] == list(range(2017, 2026))
     assert "CC BY 4.0" in meta["licence"] and meta["provider"] == PROVIDER and meta["catalog"] == CATALOG
     # The public endpoint: no token in any address, anywhere in the committed files.
     for path in (SURVEY, TITLES, META):
@@ -188,7 +209,7 @@ def test_the_snapshot_carries_the_source_block_the_licence_and_the_credit(built)
     cut = built["inputs"]["odpt_PassengerSurvey_Toei.json"]
     assert cut["sha256"] == SURVEY_SHA256
     assert cut["cut_from"]["url"] == SURVEY_URL and cut["cut_from"]["sha256"] == SURVEY_SHA256
-    assert cut["cut_from"]["retrieved"].startswith("2026-11-09T") and "CC BY 4.0" in cut["cut_from"]["licence"]
+    assert cut["cut_from"]["retrieved"].startswith(RETRIEVED_DAY) and "CC BY 4.0" in cut["cut_from"]["licence"]
     licence = built["licence"]["operatorFigures"]
     assert "CC BY 4.0" in licence["name"] and licence["url"].startswith("https://creativecommons.org/licenses/by/4.0/")
     assert CATALOG in licence["basis"] and PROVIDER in licence["basis"] and "アクセストークンの要らない公開エンドポイント" in licence["basis"]
@@ -204,7 +225,8 @@ def test_every_toei_station_line_of_the_23_wards_carries_the_published_figure_an
     figures = _figures(built)
     want: dict[tuple[str, str, str], dict] = {}
     for r in toei_rows:
-        year, value = published[(_short(r["line"]), _key(r["name"]))]
+        year = _shown_year(r["line"])
+        value = published[(_short(r["line"]), _key(r["name"]))][year]
         entry = want.setdefault((r["name"], r["ward"], r["line"]), {"operator": OPERATOR, "line": r["line"], "year": year, "passengers": value, "s12": None})
         if r["s12"] is not None:
             entry["s12"] = (entry["s12"] or 0) + r["s12"]
@@ -220,10 +242,12 @@ def test_every_toei_station_line_of_the_23_wards_carries_the_published_figure_an
             assert (f["operator"], f["line"]) in lines and f["line"] in SUBWAY_LINES + [LINER]
 
 
-def test_the_architects_spot_checks(built):
+def test_the_architects_spot_checks(built, published):
     figures = _figures(built)
     sengakuji = figures[("泉岳寺", "港区", "1号線浅草線")]
     assert (sengakuji["passengers"], sengakuji["s12"], sengakuji["year"]) == (SENGAKUJI["own"], SENGAKUJI["s12"], SUBWAY_YEAR)
+    # The 2024年度 figure the Architect checked on 2026-11-09 is unchanged in the new file.
+    assert published[("浅草線", "泉岳寺")][2024] == SENGAKUJI["own_2024"]
     # Where S12 writes the 都営 figure on another row, the station still shows 交通局's.
     for key in NO_OWN_ROW + SECOND_LINES:
         assert key in figures, key
@@ -231,9 +255,24 @@ def test_the_architects_spot_checks(built):
     # 三田 carries both lines: the first with S12's own figure, the second without one.
     assert figures[("三田", "港区", "1号線浅草線")]["s12"] is not None
     assert [f["line"] for f in next(s for s in built["stations"] if s["name"] == "三田" and s["ward"] == "港区")["ownFigures"]] == ["1号線浅草線", "6号線三田線"]
-    # A liner station: the latest open figure is 2023年度.
+    # A liner station: still 2023年度, the latest open figure.
     nippori = figures[("日暮里", "荒川区", LINER)]
     assert nippori["year"] == LINER_YEAR and nippori["passengers"] > nippori["s12"] > 0
+
+
+# --- the 年度 shown: pinned per line, not "whatever is latest" ---------------------------------------
+
+
+def test_the_years_shown_are_pinned_in_the_builder(etl):
+    assert etl.TOEI_YEARS == {"都営地下鉄": SUBWAY_YEAR, LINER: LINER_YEAR}
+
+
+def test_each_pinned_year_is_in_every_object_of_its_line_and_is_the_latest_there(published):
+    """What the notice says — each 年度 is the latest the センター had when retrieved — holds for the committed file."""
+    for (line, station), by_year in published.items():
+        assert max(by_year) == _shown_year(line), (line, station, sorted(by_year))
+    # The same objects as the 2026-11-09 file: 106 subway station-lines, 13 liner stations.
+    assert sum(1 for (line, _) in published if line != LINER) == 106 and sum(1 for (line, _) in published if line == LINER) == 13
 
 
 def test_the_matching_report_lists_every_unmatched_or_renamed_case(built):
@@ -265,6 +304,47 @@ def test_builder_refuses_a_file_that_no_longer_fits(etl, tmp_path):
         build_with(mutate_survey=lambda raw: raw.replace(b"209882", b"209883"))
     with pytest.raises(ValueError):  # a station inside the 23 wards that matches no S12 row
         build_with(mutate_titles=lambda d: d["stations"]["odpt.Station:Toei.Asakusa.Sengakuji"].__setitem__("title", "別の駅"))
+
+
+def _build_with_survey(etl, tmp_path, mutate) -> dict:
+    """Build from a copy whose 乗降者数情報 is changed by ``mutate`` and re-pinned in its meta (so the sha256 check passes)."""
+    for source in FIXTURES.iterdir():
+        if source.is_file():
+            (tmp_path / source.name).write_bytes(source.read_bytes())
+    survey = json.loads(SURVEY.read_text(encoding="utf-8"))
+    mutate(survey)
+    raw = json.dumps(survey, ensure_ascii=False).encode("utf-8")
+    (tmp_path / SURVEY.name).write_bytes(raw)
+    meta = json.loads(META.read_text(encoding="utf-8"))
+    meta["survey"]["sha256"] = hashlib.sha256(raw).hexdigest()
+    (tmp_path / META.name).write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+    return etl.build(tmp_path)
+
+
+def _object(survey: list[dict], same_as: str) -> dict:
+    return next(o for o in survey if o["owl:sameAs"] == same_as)
+
+
+def test_builder_refuses_a_file_without_a_pinned_year(etl, tmp_path):
+    def drop_2025_at_sengakuji(survey):
+        obj = _object(survey, "odpt.PassengerSurvey:Toei.Sengakuji")
+        obj["odpt:passengerSurveyObject"] = [o for o in obj["odpt:passengerSurveyObject"] if o["odpt:surveyYear"] != SUBWAY_YEAR]
+
+    with pytest.raises(ValueError, match=f"{SUBWAY_YEAR}"):
+        _build_with_survey(etl, tmp_path, drop_2025_at_sengakuji)
+
+
+def test_builder_refuses_a_file_where_the_liner_has_a_newer_year_than_the_pin(etl, tmp_path):
+    """A later 2024年度 for the liner does not move it silently, and does not leave the notice saying 2023年度 is the latest."""
+
+    def add_2024_on_the_liner(survey):
+        liner = [o for o in survey if o["odpt:railway"] == ["odpt.Railway:Toei.NipporiToneri"]]
+        assert len(liner) == 13
+        for obj in liner:
+            obj["odpt:passengerSurveyObject"].append({"odpt:surveyYear": 2024, "odpt:passengerJourneys": 1})
+
+    with pytest.raises(ValueError, match="2024"):
+        _build_with_survey(etl, tmp_path, add_2024_on_the_liner)
 
 
 # --- every sum stays on S12 ----------------------------------------------------------------------
@@ -307,22 +387,34 @@ def test_the_snapshot_without_the_own_figures_is_the_one_main_serves(built):
 
 def test_the_notice_states_the_three_facts_with_counts_recomputed_from_the_files(built, published, toei_rows):
     below = {"subway": 0, "liner": 0}
+    shown_below = 0
     for r in toei_rows:
-        if r["s12"] is not None and r["s12"] < published[(_short(r["line"]), _key(r["name"]))][1]:
+        by_year = published[(_short(r["line"]), _key(r["name"]))]
+        compared = LINER_COMPARED_YEAR if r["line"] == LINER else SUBWAY_COMPARED_YEAR
+        if r["s12"] is not None and r["s12"] < by_year[compared]:
             below["liner" if r["line"] == LINER else "subway"] += 1
+        if r["s12"] is not None and r["s12"] < by_year[_shown_year(r["line"])]:
+            shown_below += 1
     assert below == {"subway": 44, "liner": 2} and sum(below.values()) == BELOW_ROWS
+    # Against the 2025年度 shown the count would mix in the year's growth: not what the notice states.
+    assert shown_below == 94
     block = built["operatorFigures"]
-    assert block["below"] == {"rows": BELOW_ROWS, "subway": 44, "liner": 2, "s12Year": 2024}
+    assert block["below"] == {"rows": BELOW_ROWS, "subway": 44, "liner": 2, "s12Year": 2024, "subwayYear": SUBWAY_COMPARED_YEAR, "linerYear": LINER_COMPARED_YEAR}
     assert block["years"] == [{"name": "都営地下鉄", "year": SUBWAY_YEAR}, {"name": LINER, "year": LINER_YEAR}]
     assert block["publisher"] == "東京都交通局" and block["provider"] == PROVIDER
     sums, shown, rows = block["notice"]
     # 1 the sums use 国土数値情報's values;
     assert "国土数値情報" in sums and all(word in sums for word in ("日間乗降客", "事業者別", "乗降客数推移", "23区の中での位置"))
-    # 2 都営 rows also show 交通局's own figure, with its 年度, which counts transfers between 都営 lines on both lines;
+    # 2 都営 rows also show 交通局's own figure; its 年度 differs by line, each the latest the センター had when retrieved;
+    #   it counts transfers between 都営 lines on both lines;
     assert "東京都交通局の公表値" in shown and f"都営地下鉄 {SUBWAY_YEAR}年度" in shown and f"{LINER} {LINER_YEAR}年度" in shown
+    assert "公表値の年度は路線によって異なり" in shown
+    assert "公共交通オープンデータセンターで2026年12月1日の取得時点に公開されていた最新の年度" in shown
     assert "都営地下鉄の路線どうしの乗り換えは両方の路線で数えられています" in shown
-    # 3 at 46 rows S12's 2024年度 value is below 交通局's.
-    assert f"{BELOW_ROWS}行" in rows and "44行" in rows and "2行" in rows and "国土数値情報の2024年度の値" in rows
+    # 3 at 46 rows S12's 2024年度 value is below 交通局's — the subway's against 交通局's same 2024年度, the liner's against 2023年度.
+    assert f"{BELOW_ROWS}行" in rows and "国土数値情報の2024年度の値" in rows
+    assert f"都営地下鉄44行は東京都交通局の同じ{SUBWAY_COMPARED_YEAR}年度の値と" in rows
+    assert f"{LINER}2行は{LINER_COMPARED_YEAR}年度の値と比べた数" in rows
     # No cause is asserted anywhere in the notice.
     for sentence in block["notice"]:
         assert not any(word in sentence for word in ("ため", "原因", "理由", "誤", "漏", "除いた", "含まれていない")), sentence
@@ -433,6 +525,8 @@ def _station(s: dict, name: str, ward: str) -> dict:
         pytest.param(lambda s: _station(s, "泉岳寺", "港区")["ownFigures"][0].__setitem__("s12", 209882), id="S12's figure beside it more than the operator's S12 figure"),
         pytest.param(lambda s: _station(s, "泉岳寺", "港区").pop("ownFigures"), id="fewer station-lines than the block states"),
         pytest.param(lambda s: s["operatorFigures"]["below"].__setitem__("rows", 45), id="rows below not subway + liner"),
+        pytest.param(lambda s: s["operatorFigures"]["below"].pop("subwayYear"), id="rows below without the subway's compared 年度"),
+        pytest.param(lambda s: s["operatorFigures"]["below"].__setitem__("linerYear", "2023"), id="the liner's compared 年度 not an integer"),
         pytest.param(lambda s: s["operatorFigures"].__setitem__("notice", s["operatorFigures"]["notice"][:2]), id="the notice not stating the rows below"),
         pytest.param(lambda s: s["operatorFigures"].pop("matching"), id="the matching report missing"),
     ],

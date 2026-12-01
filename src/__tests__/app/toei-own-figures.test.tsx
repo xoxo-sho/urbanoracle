@@ -25,6 +25,13 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
  * backend/data/stations.json); the backend guards derive the same figures
  * from the committed source files. Rendered with the real hook; only fetch is
  * replaced. RED on main (9010a53).
+ *
+ * 2026-12-01 update (the user's decision): 都営地下鉄's figures move to
+ * 2025年度, 日暮里・舎人ライナー's stay 2023年度 — pinned in the builder, not
+ * "the latest in the file" — and the notice says the 年度 differ by line. Its
+ * row count stays a same-年度 comparison (都営地下鉄 against 交通局's 2024年度,
+ * the liner against 2023年度): 46 rows. S12's 年度 is still 2024. RED on main
+ * (a85a8a6).
  */
 
 vi.mock("next/dynamic", () => ({
@@ -70,9 +77,12 @@ const YEAR = snapshot.year;
 const OPERATOR = "東京都";
 const LINER = "日暮里・舎人ライナー";
 const SUBWAY_LINES = ["1号線浅草線", "6号線三田線", "10号線新宿線", "12号線大江戸線"];
+// The 年度 of 交通局's figures, pinned per line (2026-12-01); S12's (YEAR) is 2024.
+const SUBWAY_YEAR = 2025;
+const LINER_YEAR = 2023;
 
-// The Architect's spot-check and the sums that must not move (brief 2026-11-09).
-const SENGAKUJI = { own: 209_882, s12: 33_601 };
+// The Architect's spot-check (brief 2026-11-09: 209,882 in 2024年度; 220,745 in 2025年度) and the sums that must not move.
+const SENGAKUJI = { own: 220_745, s12: 33_601 };
 const EDOGAWA_K3 = 627_375;
 const TOKYO23_K3 = 43_538_060;
 const TOKYO23_T3_2024 = 34_561_088;
@@ -216,15 +226,15 @@ afterEach(() => {
 });
 
 describe("駅一覧 — 東京都交通局's figure with its 年度 beside S12's, on every 都営 station-line", () => {
-  it("泉岳寺: 「東京都交通局の公表値（2024年度）：209,882」 beside S12's 33,601, and the station's own figure stays S12's", async () => {
+  it("泉岳寺: 「東京都交通局の公表値（2025年度）：220,745」 beside S12's 2024年度 33,601, and the station's own figure stays S12's", async () => {
     const { container } = await renderSettled();
     selectWard(container, "港区");
     const row = stationRow(openTab("交通"), "泉岳寺");
     expect(row.dataset.passengers).toBe(String(SENGAKUJI.s12));
     const [figure, ...rest] = ownFigureRows(row);
     expect(rest).toEqual([]);
-    expect(figure).toMatchObject({ operator: OPERATOR, line: "1号線浅草線", year: YEAR, passengers: SENGAKUJI.own, s12: SENGAKUJI.s12 });
-    expect(figure.text).toContain(`東京都交通局の公表値（${YEAR}年度）：209,882`);
+    expect(figure).toMatchObject({ operator: OPERATOR, line: "1号線浅草線", year: SUBWAY_YEAR, passengers: SENGAKUJI.own, s12: SENGAKUJI.s12 });
+    expect(figure.text).toContain(`東京都交通局の公表値（${SUBWAY_YEAR}年度）：220,745`);
     expect(figure.text).toContain(`国土数値情報（${YEAR}年度）：33,601`);
     expect(figure.text).toContain("都営 1号線浅草線");
   });
@@ -238,9 +248,9 @@ describe("駅一覧 — 東京都交通局's figure with its 年度 beside S12's
       expect(figure, `${station} ${line}`).toBeDefined();
       expect(figure!.s12).toBeNull();
       expect(figure!.passengers).toBeGreaterThan(0);
-      expect(figure!.year).toBe(YEAR);
+      expect(figure!.year).toBe(SUBWAY_YEAR);
       expect(figure!.text).toContain("他の行に計上");
-      expect(figure!.text).toContain(`東京都交通局の公表値（${YEAR}年度）：${figure!.passengers.toLocaleString("ja-JP")}`);
+      expect(figure!.text).toContain(`東京都交通局の公表値（${SUBWAY_YEAR}年度）：${figure!.passengers.toLocaleString("ja-JP")}`);
     }
   });
 
@@ -259,13 +269,13 @@ describe("駅一覧 — 東京都交通局's figure with its 年度 beside S12's
     expect(mita[0].s12).toBe(mita[0].passengers > 0 ? snapshot.stations.find((s) => s.name === "三田" && s.ward === "港区")!.ownFigures![0].s12 : null);
   });
 
-  it("a 日暮里・舎人ライナー station shows the latest open figure, 2023年度, beside S12's 2024年度 value", async () => {
+  it("a 日暮里・舎人ライナー station still shows 2023年度, the latest open figure, beside S12's 2024年度 value", async () => {
     const { container } = await renderSettled();
     selectWard(container, "荒川区");
     const [figure] = ownFigureRows(stationRow(openTab("交通"), "日暮里"));
     expect(figure.line).toBe(LINER);
-    expect(figure.year).toBe(2023);
-    expect(figure.text).toContain("東京都交通局の公表値（2023年度）：");
+    expect(figure.year).toBe(LINER_YEAR);
+    expect(figure.text).toContain(`東京都交通局の公表値（${LINER_YEAR}年度）：`);
     expect(figure.text).toContain(`国土数値情報（${YEAR}年度）：`);
     expect(figure.s12).toBeGreaterThan(0);
     expect(figure.passengers).toBeGreaterThan(figure.s12!);
@@ -282,6 +292,7 @@ describe("駅一覧 — 東京都交通局's figure with its 年度 beside S12's
         const got = ownFigureRows(stationRowById(panel, station.id));
         expect(got.map((f) => ({ operator: f.operator, line: f.line, year: f.year, passengers: f.passengers, s12: f.s12 })), station.name).toEqual(want);
         for (const f of want) expect([...SUBWAY_LINES, LINER]).toContain(f.line);
+        for (const f of want) expect(f.year).toBe(f.line === LINER ? LINER_YEAR : SUBWAY_YEAR);
         seen += want.length;
       }
     }
@@ -357,16 +368,21 @@ describe("the notice — the payload's three sentences, facts only, on every tra
     for (const s of sentences) expect(live).toContain(s);
   });
 
-  it("states the three facts with the payload's counts and 年度: the sums are 国土数値情報's; 交通局's figure counts 都営 transfers on both lines; 46 rows below", () => {
+  it("states the three facts with the payload's counts and 年度: the sums are 国土数値情報's; 交通局's 年度 differ by line and its figure counts 都営 transfers on both lines; 46 rows below, each against a stated 年度", () => {
     const [sums, shown, rows] = TOTAL.operatorFigures.notice;
     expect(sums).toContain("国土数値情報");
     for (const w of ["日間乗降客", "事業者別", "乗降客数推移", "23区の中での位置"]) expect(sums).toContain(w);
     expect(shown).toContain("東京都交通局の公表値");
-    expect(shown).toContain(`都営地下鉄 ${YEAR}年度`);
-    expect(shown).toContain(`${LINER} 2023年度`);
+    expect(shown).toContain("公表値の年度は路線によって異なり");
+    expect(shown).toContain(`都営地下鉄 ${SUBWAY_YEAR}年度`);
+    expect(shown).toContain(`${LINER} ${LINER_YEAR}年度`);
+    expect(shown).toContain("公共交通オープンデータセンターで2026年12月1日の取得時点に公開されていた最新の年度");
     expect(shown).toContain("都営地下鉄の路線どうしの乗り換えは両方の路線で数えられています");
     expect(rows).toContain(`${BELOW_ROWS}行`);
-    expect(TOTAL.operatorFigures.below).toEqual({ rows: BELOW_ROWS, subway: 44, liner: 2, s12Year: YEAR });
+    expect(rows).toContain(`国土数値情報の${YEAR}年度の値`);
+    expect(rows).toContain(`都営地下鉄44行は東京都交通局の同じ${YEAR}年度の値と`);
+    expect(rows).toContain(`${LINER}2行は${LINER_YEAR}年度の値と比べた数`);
+    expect(TOTAL.operatorFigures.below).toEqual({ rows: BELOW_ROWS, subway: 44, liner: 2, s12Year: YEAR, subwayYear: YEAR, linerYear: LINER_YEAR });
     for (const s of TOTAL.operatorFigures.notice) for (const w of ["ため", "原因", "理由"]) expect(s).not.toContain(w);
   });
 });
